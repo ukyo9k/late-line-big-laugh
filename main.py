@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Late Line, Big Laugh — one-line excuse for being late to work.
+"""Late Line, Big Laugh — write one funny line to /output/entry.txt.
 
-Writes the entry line to /output/entry.txt.
+The line is a single fixed entry: it must be 1-140 characters, one line,
+UTF-8, with no leading or trailing whitespace.
 """
+
+import sys
 
 LINE = (
     "My smart lock updated overnight and forgot my face, so I spent "
@@ -12,16 +15,28 @@ LINE = (
 OUTPUT_PATH = "/output/entry.txt"
 
 
-def main() -> None:
-    line = LINE
-    assert isinstance(line, str)
-    assert 1 <= len(line) <= 140, f"line must be 1-140 chars, got {len(line)}"
-    assert line == line.strip(), "line must not have leading/trailing whitespace"
-    assert "\n" not in line and "\r" not in line, "line must be a single line"
-    assert line.strip(), "line must not be only whitespace"
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-        f.write(line)
+def validate(line):
+    """Check the entry against the competition gate."""
+    if not 1 <= len(line) <= 140:
+        raise ValueError("line must be 1-140 characters, got %d" % len(line))
+    if "\n" in line or "\r" in line:
+        raise ValueError("line must be a single line")
+    if line != line.strip():
+        raise ValueError("line must not have leading or trailing whitespace")
+    line.encode("utf-8")
+    return True
+
+
+def main(argv):
+    if "--check" in argv:
+        validate(LINE)
+        print("OK: %d chars, single line" % len(LINE))
+        return
+    validate(LINE)
+    with open(OUTPUT_PATH, "w", encoding="utf-8") as handle:
+        handle.write(LINE)
+    print("wrote %d chars to %s" % (len(LINE), OUTPUT_PATH))
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
